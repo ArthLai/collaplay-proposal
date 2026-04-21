@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CollaPlay 駐園計畫提案｜Arth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@300;400;500;700;900&family=Noto+Sans+TC:wght@300;400;500;700;900&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --camel: #CFA06A;
+      --camel-deep: #B8864D;
+      --camel-light: #E6C79C;
+      --cream: #F5EBDC;
+      --cream-light: #FAF4E9;
+      --cocoa: #4A3420;
+      --cocoa-soft: #6B4A30;
+      --ink: #2B2B2B;
+      --brick: #B5673E;
+      --sage: #7A8B6B;
+      --line: rgba(255, 255, 255, 0.75);
+
+      --font: 'Zen Maru Gothic', 'Noto Sans TC', 'PingFang TC', 'Hiragino Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      color: var(--cocoa);
+      background: #1a1a1a;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .deck {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      transform: translate(-50%, -50%);
+      overflow: hidden;
+      background: var(--cream);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      container-type: size;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      background: var(--cream);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .slide.camel {
+      background: var(--camel);
+      color: #fff;
+    }
+
+    .slide.cream {
+      background: var(--cream);
+      color: var(--cocoa);
+    }
+
+    .slide.cream-soft {
+      background: var(--cream-light);
+      color: var(--cocoa);
+    }
+
+    /* ==== FLOURISH (hand-drawn SVG echoing logo) ==== */
+    .flourish {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .flourish svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .flourish path {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    .slide>*:not(.flourish):not(.slide-footer) {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ==== Reveal (staggered entrance on slide activate) ==== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.active .reveal {
+      opacity: 1;
+      transform: none;
+    }
+
+    .slide.active .reveal-1 {
+      transition-delay: 0.08s;
+    }
+
+    .slide.active .reveal-2 {
+      transition-delay: 0.18s;
+    }
+
+    .slide.active .reveal-3 {
+      transition-delay: 0.28s;
+    }
+
+    .slide.active .reveal-4 {
+      transition-delay: 0.38s;
+    }
+
+    .slide.active .reveal-5 {
+      transition-delay: 0.48s;
+    }
+
+    .slide.active .reveal-6 {
+      transition-delay: 0.58s;
+    }
+
+    .slide.active .reveal-7 {
+      transition-delay: 0.68s;
+    }
+
+    /* ==== TYPOGRAPHY ==== */
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+    }
+
+    /* ==== COVER SLIDE ==== */
+    .cover {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 9cqh 10cqw;
+      color: #fff;
+    }
+
+    .cover .kicker {
+      font-size: 1.6cqh;
+      font-weight: 400;
+      letter-spacing: 0.4em;
+      opacity: 0.85;
+      margin-bottom: 4cqh;
+    }
+
+    .cover h1 {
+      font-size: 9cqh;
+      font-weight: 500;
+      line-height: 1.1;
+      margin-bottom: 4cqh;
+      letter-spacing: 0.03em;
+    }
+
+    .cover .subtitle {
+      font-size: 2.6cqh;
+      font-weight: 400;
+      line-height: 1.6;
+      max-width: 85%;
+      margin-bottom: 10cqh;
+      letter-spacing: 0.05em;
+      opacity: 0.95;
+    }
+
+    .cover .signature {
+      display: flex;
+      align-items: center;
+      gap: 2.5cqw;
+      font-size: 1.8cqh;
+      opacity: 0.9;
+    }
+
+    .cover .signature .dot {
+      width: 0.8cqh;
+      height: 0.8cqh;
+      background: #fff;
+      border-radius: 50%;
+    }
+
+    .cover .brand-mark {
+      position: absolute;
+      right: 9cqw;
+      bottom: 9cqh;
+      font-size: 2.2cqh;
+      letter-spacing: 0.12em;
+      opacity: 0.9;
+      z-index: 2;
+      font-weight: 500;
+    }
+
+    /* ==== SECTION DIVIDER ==== */
+    .divider {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 10cqw;
+      color: #fff;
+    }
+
+    .divider .num {
+      font-weight: 500;
+      font-size: 14cqh;
+      line-height: 1;
+      opacity: 0.9;
+      margin-bottom: 2cqh;
+      letter-spacing: -0.03em;
+    }
+
+    .divider .label {
+      font-size: 1.6cqh;
+      letter-spacing: 0.5em;
+      opacity: 0.85;
+      margin-bottom: 3cqh;
+      font-weight: 500;
+    }
+
+    .divider h2 {
+      font-size: 7cqh;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .divider .hint {
+      margin-top: 5cqh;
+      font-size: 1.9cqh;
+      font-weight: 400;
+      opacity: 0.9;
+      max-width: 75%;
+      line-height: 1.8;
+    }
+
+    /* ==== STANDARD CONTENT ==== */
+    .content {
+      padding: 5cqh 7cqw 6cqh;
+      min-height: 100cqh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .content .eyebrow {
+      font-size: 1.7cqh;
+      letter-spacing: 0.4em;
+      color: var(--camel-deep);
+      margin-bottom: 1.8cqh;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 1cqw;
+    }
+
+    .content .eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 3cqw;
+      height: 2px;
+      background: var(--camel);
+    }
+
+    .content h2 {
+      font-size: 4.5cqh;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--cocoa);
+      margin-bottom: 4.5cqh;
+      padding-bottom: 2.5cqh;
+      position: relative;
+      letter-spacing: 0.02em;
+    }
+
+    .content h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 6cqw;
+      height: 3px;
+      background: var(--camel);
+    }
+
+    .content h2::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 6cqw;
+      right: 0;
+      height: 1px;
+      background: rgba(74, 52, 32, 0.12);
+    }
+
+    .content h3 {
+      font-size: 2.8cqh;
+      font-weight: 700;
+      color: var(--cocoa);
+      margin-bottom: 2cqh;
+      letter-spacing: 0.02em;
+    }
+
+    .content p,
+    .content li {
+      font-size: 2.15cqh;
+      color: var(--cocoa-soft);
+      line-height: 1.8;
+      font-weight: 400;
+    }
+
+    .content ul {
+      list-style: none;
+    }
+
+    .content ul li {
+      padding-left: 2.2cqw;
+      position: relative;
+      margin-bottom: 1.5cqh;
+    }
+
+    .content ul li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 1.6cqh;
+      width: 1.2cqw;
+      height: 2px;
+      background: var(--camel);
+    }
+
+    /* Footer bar on content slides */
+    .slide-footer {
+      position: absolute;
+      bottom: 1.3cqh;
+      left: 7cqw;
+      right: 7cqw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.3cqh;
+      color: var(--camel-deep);
+      opacity: 0.7;
+      letter-spacing: 0.2em;
+      font-weight: 500;
+      z-index: 1;
+    }
+
+    .slide-footer .footer-mark {
+      font-weight: 700;
+    }
+
+    .slide-footer .footer-num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==== QUOTE SLIDE ==== */
+    .quote {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 12cqw;
+      color: #fff;
+    }
+
+    .quote .mark {
+      font-size: 9cqh;
+      line-height: 0.5;
+      opacity: 0.35;
+      margin-bottom: 2cqh;
+      font-weight: 900;
+    }
+
+    .quote blockquote {
+      font-weight: 500;
+      font-size: 4.6cqh;
+      line-height: 1.6;
+      letter-spacing: 0.03em;
+    }
+
+    .quote blockquote em {
+      font-style: normal;
+      border-bottom: 3px solid rgba(255, 255, 255, 0.6);
+      padding-bottom: 4px;
+    }
+
+    .quote .cite {
+      margin-top: 5cqh;
+      font-size: 1.7cqh;
+      letter-spacing: 0.3em;
+      opacity: 0.9;
+      font-weight: 400;
+    }
+
+    /* ==== CARD GRIDS ==== */
+    .cards-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2.5cqw;
+    }
+
+    .cards-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 1.5cqw;
+    }
+
+    .card {
+      background: #fff;
+      padding: 6cqh 2.5cqw;
+      border-radius: 8px;
+      border-top: 4px solid var(--camel);
+      box-shadow: 0 3px 14px rgba(74, 52, 32, 0.08);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      cursor: default;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 28px rgba(74, 52, 32, 0.14);
+    }
+
+    .card .card-num {
+      font-size: 4.8cqh;
+      font-weight: 700;
+      color: var(--camel);
+      line-height: 1;
+      margin-bottom: 2cqh;
+      letter-spacing: -0.02em;
+      display: inline-block;
+      border-bottom: 3px solid var(--camel);
+      padding-bottom: 0.5cqh;
+    }
+
+    .card h4 {
+      font-size: 2.6cqh;
+      font-weight: 700;
+      color: var(--cocoa);
+      margin-bottom: 1.8cqh;
+    }
+
+    .card p {
+      font-size: 1.95cqh;
+      color: var(--cocoa-soft);
+      line-height: 1.8;
+    }
+
+    .card.pill-brick .card-num {
+      border-bottom-color: var(--brick);
+    }
+
+    .card.pill-deep .card-num {
+      border-bottom-color: var(--camel-deep);
+    }
+
+    .card.pill-sage .card-num {
+      border-bottom-color: var(--sage);
+    }
+
+    .card.pill-brick {
+      border-top-color: var(--brick);
+    }
+
+    .card.pill-brick .card-num {
+      color: var(--brick);
+    }
+
+    .card.pill-deep {
+      border-top-color: var(--camel-deep);
+    }
+
+    .card.pill-deep .card-num {
+      color: var(--camel-deep);
+    }
+
+    .card.pill-sage {
+      border-top-color: var(--sage);
+    }
+
+    .card.pill-sage .card-num {
+      color: var(--sage);
+    }
+
+    /* ==== TWO COLUMN ==== */
+    .cols-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4cqw;
+    }
+
+    .col-block h3 {
+      margin-bottom: 2.5cqh;
+    }
+
+    .col-strategic {
+      background: var(--camel);
+      color: #fff;
+      padding: 4cqh 2.5cqw;
+      border-radius: 6px;
+    }
+
+    .col-strategic h3 {
+      color: #fff !important;
+    }
+
+    .col-strategic p {
+      color: rgba(255, 255, 255, 0.95) !important;
+    }
+
+    .col-strategic strong {
+      color: #fff;
+    }
+
+    /* ==== STACK (numbered list) ==== */
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .stack-item {
+      display: flex;
+      gap: 2.8cqw;
+      align-items: flex-start;
+      padding: 3.2cqh 1.4cqw;
+      border-bottom: 1px dashed rgba(74, 52, 32, 0.18);
+      transition: background 0.2s ease;
+      border-radius: 4px;
+      position: relative;
+    }
+
+    .stack-item:last-child {
+      border-bottom: none;
+    }
+
+    .stack-item:hover {
+      background: rgba(207, 160, 106, 0.1);
+    }
+
+    .stack-item .idx {
+      font-size: 4.2cqh;
+      color: var(--camel);
+      line-height: 1;
+      flex: 0 0 auto;
+      width: 5.5cqw;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stack-item .body {
+      flex: 1;
+    }
+
+    .stack-item .body h4 {
+      font-size: 2.5cqh;
+      font-weight: 700;
+      color: var(--cocoa);
+      margin-bottom: 1.2cqh;
+    }
+
+    .stack-item .body h4 .meta {
+      display: inline-block;
+      color: var(--camel-deep);
+      font-size: 1.55cqh;
+      font-weight: 500;
+      margin-left: 1.2cqw;
+      padding: 0.3cqh 0.8cqw;
+      background: rgba(207, 160, 106, 0.15);
+      border-radius: 3px;
+      letter-spacing: 0.05em;
+    }
+
+    .stack-item .body h4 .meta.brick {
+      color: var(--brick);
+      background: rgba(181, 103, 62, 0.12);
+    }
+
+    .stack-item .body p {
+      font-size: 2cqh;
+      color: var(--cocoa-soft);
+      line-height: 1.8;
+    }
+
+    /* ==== TABLE ==== */
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 2cqh;
+      background: #fff;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(74, 52, 32, 0.06);
+    }
+
+    table.data th,
+    table.data td {
+      padding: 2.6cqh 1.5cqw;
+      text-align: left;
+      border-bottom: 1px solid rgba(74, 52, 32, 0.1);
+    }
+
+    table.data th {
+      font-weight: 700;
+      color: var(--camel-deep);
+      font-size: 1.5cqh;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      width: 18%;
+      background: rgba(207, 160, 106, 0.08);
+    }
+
+    table.data td {
+      color: var(--cocoa);
+      font-weight: 400;
+    }
+
+    table.data tr:hover td,
+    table.data tr:hover th {
+      background: rgba(207, 160, 106, 0.05);
+    }
+
+    table.data tr:last-child td,
+    table.data tr:last-child th {
+      border-bottom: 3px solid var(--camel);
+    }
+
+    table.data .highlight {
+      color: var(--brick);
+      font-weight: 700;
+    }
+
+    /* ==== TIMELINE ==== */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1.2cqw;
+      margin-top: 2cqh;
+    }
+
+    .timeline .month {
+      background: #fff;
+      padding: 4cqh 1.4cqw;
+      border-left: 4px solid var(--camel);
+      min-height: 38cqh;
+      border-radius: 0 6px 6px 0;
+      transition: transform 0.3s, box-shadow 0.3s;
+      box-shadow: 0 2px 10px rgba(74, 52, 32, 0.05);
+    }
+
+    .timeline .month:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 24px rgba(74, 52, 32, 0.14);
+    }
+
+    .timeline .month .m-label {
+      font-size: 3.4cqh;
+      font-weight: 700;
+      color: var(--camel);
+      margin-bottom: 1.5cqh;
+      letter-spacing: 0.02em;
+    }
+
+    .timeline .month .m-event {
+      font-size: 1.7cqh;
+      color: var(--cocoa);
+      padding: 1cqh 0;
+      border-bottom: 1px dashed rgba(74, 52, 32, 0.12);
+      line-height: 1.5;
+      font-weight: 400;
+    }
+
+    .timeline .month .m-event.primary {
+      color: var(--brick);
+      font-weight: 700;
+    }
+
+    .timeline .month .m-event:last-child {
+      border: none;
+    }
+
+    /* ==== JOURNEY (four-stage) ==== */
+    .journey {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.8cqw;
+      margin-top: 1cqh;
+    }
+
+    .journey-step {
+      background: #fff;
+      padding: 5cqh 1.8cqw;
+      border-left: 3px solid var(--camel);
+      border-radius: 0 4px 4px 0;
+      position: relative;
+      transition: transform 0.4s, box-shadow 0.4s;
+      display: flex;
+      flex-direction: column;
+      min-height: 32cqh;
+    }
+
+    .journey-step:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 28px rgba(74, 52, 32, 0.12);
+    }
+
+    .journey-step.final {
+      border-left-color: var(--brick);
+    }
+
+    .journey-step .j-num {
+      font-size: 4.5cqh;
+      font-weight: 700;
+      color: var(--camel);
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .journey-step.final .j-num {
+      color: var(--brick);
+    }
+
+    .journey-step h4 {
+      font-size: 2.4cqh;
+      margin: 1.8cqh 0 1.2cqh;
+      color: var(--cocoa);
+    }
+
+    .journey-step p {
+      font-size: 1.75cqh;
+      color: var(--cocoa-soft);
+      line-height: 1.75;
+    }
+
+    .journey-step .j-arrow {
+      position: absolute;
+      right: -1.1cqw;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 2cqh;
+      color: var(--camel-deep);
+      opacity: 0.5;
+    }
+
+    .journey-step:last-child .j-arrow {
+      display: none;
+    }
+
+    /* ==== STATS ==== */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3cqw;
+      margin-top: 3cqh;
+    }
+
+    .stat {
+      text-align: left;
+    }
+
+    .stat .stat-num {
+      font-size: 9cqh;
+      font-weight: 900;
+      color: var(--brick);
+      line-height: 1;
+      margin-bottom: 1.5cqh;
+      letter-spacing: -0.03em;
+    }
+
+    .stat .stat-label {
+      font-size: 1.6cqh;
+      letter-spacing: 0.2em;
+      color: var(--cocoa-soft);
+      font-weight: 700;
+      text-transform: uppercase;
+      padding-top: 1cqh;
+      border-top: 2px solid var(--camel);
+      display: inline-block;
+    }
+
+    .stat .stat-sub {
+      margin-top: 1.5cqh;
+      font-size: 1.75cqh;
+      color: var(--cocoa-soft);
+      line-height: 1.75;
+    }
+
+    /* ==== CALLOUT ==== */
+    .callout {
+      background: linear-gradient(135deg, var(--camel), var(--camel-deep));
+      color: #fff;
+      padding: 3.8cqh 3.5cqw;
+      margin-top: 3.5cqh;
+      border-radius: 8px;
+      font-size: 2.3cqh;
+      line-height: 1.75;
+      font-weight: 500;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(184, 134, 77, 0.25);
+    }
+
+    .callout::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 180px;
+      height: 180px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+    }
+
+    .callout::after {
+      content: '';
+      position: absolute;
+      top: 40px;
+      right: 20px;
+      width: 60px;
+      height: 60px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 50%;
+    }
+
+    .callout strong {
+      color: #fff;
+      font-weight: 700;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.5);
+    }
+
+    /* ==== NAV / UI ==== */
+    .nav {
+      position: fixed;
+      bottom: 2.5vh;
+      right: 2vw;
+      display: flex;
+      gap: 0.8vw;
+      align-items: center;
+      z-index: 100;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(0, 0, 0, 0.5);
+      padding: 0.7rem 1.2rem;
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .nav button {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      font-family: var(--font);
+    }
+
+    .nav button:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: scale(1.1);
+    }
+
+    .nav .counter {
+      letter-spacing: 0.15em;
+      min-width: 5rem;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==== PROGRESS TRACK ==== */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      z-index: 100;
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--camel);
+      width: 0%;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chapter-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.5);
+      transition: background 0.3s, width 0.3s;
+    }
+
+    .chapter-marker:hover {
+      background: #fff;
+      width: 3px;
+    }
+
+    .chapter-marker::after {
+      content: attr(data-label);
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.7rem;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 4px 10px;
+      border-radius: 3px;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+      letter-spacing: 0.1em;
+    }
+
+    .chapter-marker:hover::after {
+      opacity: 1;
+    }
+
+    /* ==== HINT / HELP OVERLAY ==== */
+    .hint-bar {
+      position: fixed;
+      bottom: 2.5vh;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.7);
+      background: rgba(0, 0, 0, 0.45);
+      padding: 0.55rem 1.2rem;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      z-index: 99;
+      letter-spacing: 0.1em;
+      opacity: 1;
+      transition: opacity 0.8s ease 3s;
+    }
+
+    .hint-bar.faded {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .hint-bar kbd {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: var(--font);
+      font-size: 0.75rem;
+      margin: 0 3px;
+    }
+
+    /* ==== TOC OVERLAY ==== */
+    .toc {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 10, 5, 0.92);
+      backdrop-filter: blur(20px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 5vh 5vw;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .toc.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .toc-content {
+      max-width: 900px;
+      width: 100%;
+      color: #fff;
+    }
+
+    .toc h3 {
+      font-size: 1rem;
+      letter-spacing: 0.5em;
+      color: var(--camel-light);
+      font-weight: 500;
+      margin-bottom: 2rem;
+    }
+
+    .toc ol {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem 2rem;
+      counter-reset: toc-counter;
+    }
+
+    .toc li {
+      display: flex;
+      gap: 1rem;
+      align-items: baseline;
+      padding: 0.7rem 0.8rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      border-radius: 4px;
+    }
+
+    .toc li:hover {
+      background: rgba(207, 160, 106, 0.15);
+      transform: translateX(4px);
+    }
+
+    .toc li.is-section {
+      color: var(--camel-light);
+      font-weight: 700;
+      margin-top: 0.6rem;
+    }
+
+    .toc li .toc-num {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.5);
+      width: 2rem;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .toc li .toc-title {
+      font-size: 1rem;
+    }
+
+    .toc-hint {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.4);
+      margin-top: 2rem;
+      letter-spacing: 0.15em;
+    }
+
+    /* ==== PRINT ==== */
+    @media print {
+      @page {
+        size: 1280px 720px;
+        margin: 0;
+      }
+
+      html,
+      body {
+        background: #fff;
+        width: 1280px;
+        height: auto;
+        overflow: visible;
+      }
+
+      .deck {
+        width: 1280px;
+        height: auto;
+        perspective: none;
+      }
+
+      .slide {
+        position: relative;
+        opacity: 1 !important;
+        pointer-events: auto;
+        width: 1280px;
+        height: 720px;
+        top: 0;
+        left: 0;
+        transform: none !important;
+        page-break-after: always;
+        break-after: page;
+        box-shadow: none;
+      }
+
+      .slide .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .flourish path {
+        stroke-dashoffset: 0 !important;
+      }
+
+      .nav,
+      .progress-track,
+      .hint-bar,
+      .toc {
+        display: none !important;
+      }
+    }
+
+    /* ==== INLINE HELPERS ==== */
+    .pill {
+      display: inline-block;
+      padding: 0.4cqh 1cqw;
+      border-radius: 999px;
+      font-size: 1.3cqh;
+      margin-right: 0.5cqw;
+      letter-spacing: 0.08em;
+      font-weight: 500;
+    }
+
+    .pill-camel {
+      background: rgba(207, 160, 106, 0.18);
+      color: var(--camel-deep);
+    }
+
+    .pill-brick {
+      background: rgba(181, 103, 62, 0.15);
+      color: var(--brick);
+    }
+
+    .text-brick {
+      color: var(--brick);
+      font-weight: 700;
+    }
+
+    .text-camel {
+      color: var(--camel-deep);
+      font-weight: 700;
+    }
+
+    .bar-label {
+      background: var(--camel);
+      color: #fff;
+      padding: 0.3cqh 0.8cqw;
+      border-radius: 3px;
+      font-size: 1.1cqh;
+      margin-left: 0.8cqw;
+      letter-spacing: 0.1em;
+      font-weight: 500;
+    }
+
+    .anti-ta {
+      margin-top: 3cqh;
+      padding: 2.5cqh 2.5cqw;
+      border-left: 4px solid var(--cocoa);
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 0 6px 6px 0;
+      box-shadow: 0 2px 10px rgba(74, 52, 32, 0.06);
+    }
+
+    .anti-ta .lbl {
+      font-size: 1.5cqh;
+      letter-spacing: 0.3em;
+      color: var(--cocoa-soft);
+      font-weight: 700;
+    }
+
+    .anti-ta p {
+      font-size: 1.9cqh;
+      color: var(--cocoa);
+      margin-top: 1.2cqh;
+      font-weight: 500;
+    }
+
+    /* ================================
+       INTERACTIVE ENHANCEMENTS
+       ================================ */
+
+    /* ---- Cover h1 subtle scale-in ---- */
+    .cover h1 {
+      transition: opacity 0.7s ease 0.2s,
+        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+    }
+
+    .slide:not(.active) .cover h1 {
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+    }
+
+    /* ---- Divider number ambient glow breathing ---- */
+    .divider .num {
+      animation: numBreath 5s ease-in-out infinite;
+    }
+
+    @keyframes numBreath {
+
+      0%,
+      100% {
+        text-shadow: 0 0 0 rgba(255, 255, 255, 0);
+      }
+
+      50% {
+        text-shadow: 0 0 40px rgba(255, 255, 255, 0.35);
+      }
+    }
+
+    /* ---- Quote mark entrance pop ---- */
+    .quote .mark {
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s,
+        opacity 0.5s ease 0.2s;
+    }
+
+    .slide:not(.active) .quote .mark {
+      transform: scale(0.55) rotate(-8deg);
+      opacity: 0;
+    }
+
+    /* ---- Flourish SVG stroke draw on activate ---- */
+    .flourish path {
+      stroke-dasharray: 2200;
+      stroke-dashoffset: 2200;
+    }
+
+    .slide.active .flourish path {
+      animation: drawStroke 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .slide.active .flourish path:nth-child(2) {
+      animation-delay: 0.25s;
+    }
+
+    .slide.active .flourish path:nth-child(3) {
+      animation-delay: 0.50s;
+    }
+
+    .slide.active .flourish path:nth-child(4) {
+      animation-delay: 0.75s;
+    }
+
+    @keyframes drawStroke {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    /* ---- CARD: lift + sweep shine + num pop + border grow ---- */
+    .card {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        border-top-width 0.3s ease;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(115deg,
+          transparent 0%,
+          rgba(207, 160, 106, 0.18) 50%,
+          transparent 100%);
+      transition: left 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card>* {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 18px 42px rgba(74, 52, 32, 0.18);
+      border-top-width: 6px;
+    }
+
+    .card:hover::after {
+      left: 160%;
+    }
+
+    .card .card-num {
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: left bottom;
+    }
+
+    .card:hover .card-num {
+      transform: scale(1.12);
+    }
+
+    /* ---- STACK-ITEM: side bar slides in + meta chip hover ---- */
+    .stack-item {
+      transition: background 0.3s ease, padding 0.3s ease;
+      overflow: hidden;
+    }
+
+    .stack-item::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--camel);
+      transform: scaleY(0);
+      transform-origin: center;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 3px;
+    }
+
+    .stack-item:hover::after {
+      transform: scaleY(0.7);
+    }
+
+    .stack-item:hover {
+      padding-left: 2.4cqw;
+    }
+
+    .stack-item .body h4 .meta {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .stack-item:hover .body h4 .meta {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 14px rgba(184, 134, 77, 0.22);
+    }
+
+    .stack-item .idx {
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s;
+    }
+
+    .stack-item:hover .idx {
+      transform: translateX(4px) scale(1.08);
+      color: var(--brick);
+    }
+
+    /* ---- JOURNEY step interactive ---- */
+    .journey-step {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.4s, border-left-width 0.3s;
+    }
+
+    .journey-step:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 36px rgba(74, 52, 32, 0.16);
+      border-left-width: 6px;
+    }
+
+    .journey-step .j-num {
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: inline-block;
+      transform-origin: left bottom;
+    }
+
+    .journey-step:hover .j-num {
+      transform: scale(1.14);
+    }
+
+    .journey-step .j-arrow {
+      transition: opacity 0.3s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .journey-step:hover .j-arrow {
+      opacity: 1;
+      transform: translateY(-50%) translateX(4px);
+      color: var(--brick);
+    }
+
+    /* ---- TABLE row hover ---- */
+    table.data tr {
+      transition: background 0.2s ease;
+    }
+
+    table.data tr td,
+    table.data tr th {
+      transition: background 0.25s ease, padding-left 0.3s ease;
+    }
+
+    table.data tbody tr:hover td,
+    table.data tr:hover td,
+    table.data tr:hover th {
+      background: rgba(207, 160, 106, 0.12);
+    }
+
+    table.data tr:hover td:first-child,
+    table.data tr:hover th:first-child {
+      padding-left: 2cqw;
+    }
+
+    /* ---- TIMELINE month hover ---- */
+    .timeline .month {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.4s, border-left-width 0.3s;
+    }
+
+    .timeline .month:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 30px rgba(74, 52, 32, 0.18);
+      border-left-width: 6px;
+    }
+
+    .timeline .month .m-label {
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: left;
+      display: inline-block;
+    }
+
+    .timeline .month:hover .m-label {
+      transform: scale(1.12);
+    }
+
+    /* ---- CALLOUT ambient shine sweep ---- */
+    .callout {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .callout::before,
+    .callout::after {
+      z-index: 1;
+    }
+
+    .callout>* {
+      position: relative;
+      z-index: 2;
+    }
+
+    .slide.active .callout {
+      background-image:
+        linear-gradient(115deg,
+          transparent 35%,
+          rgba(255, 255, 255, 0.18) 50%,
+          transparent 65%),
+        linear-gradient(135deg, var(--camel), var(--camel-deep));
+      background-size: 300% 100%, 100% 100%;
+      background-position: -120% 0, 0 0;
+      animation: calloutSweep 5s ease-in-out 1.2s infinite;
+    }
+
+    @keyframes calloutSweep {
+      0% {
+        background-position: -120% 0, 0 0;
+      }
+
+      45% {
+        background-position: 120% 0, 0 0;
+      }
+
+      100% {
+        background-position: 120% 0, 0 0;
+      }
+    }
+
+    /* ---- COL-BLOCK lift (used in cols-2) ---- */
+    .col-block {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .col-block:not(.col-strategic):hover {
+      transform: translateY(-4px);
+    }
+
+    .col-strategic {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.4s ease;
+    }
+
+    .col-strategic:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 38px rgba(184, 134, 77, 0.28);
+    }
+
+    /* ---- ANTI-TA small wiggle on hover ---- */
+    .anti-ta {
+      transition: transform 0.3s ease, border-left-width 0.3s ease;
+    }
+
+    .anti-ta:hover {
+      transform: translateX(4px);
+      border-left-width: 6px;
+    }
+
+    /* ---- Progress chapter active marker ---- */
+    .chapter-marker {
+      transition: background 0.3s, width 0.3s, height 0.3s;
+    }
+
+    .chapter-marker.is-active {
+      background: var(--camel);
+      width: 4px;
+    }
+
+    /* ---- Nav buttons press feedback ---- */
+    .nav button {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background 0.2s, border-color 0.2s;
+    }
+
+    .nav button:hover {
+      background: var(--camel);
+      border-color: var(--camel);
+    }
+
+    .nav button:active {
+      transform: scale(0.9);
+    }
+
+    /* ---- Pill hover ---- */
+    .pill {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      cursor: default;
+    }
+
+    .pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(184, 134, 77, 0.18);
+    }
+
+    /* ---- Reduced motion safety ---- */
+    @media (prefers-reduced-motion: reduce) {
+
+      .reveal,
+      .cover h1,
+      .quote .mark,
+      .divider .num {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+      }
+
+      .flourish path {
+        stroke-dashoffset: 0 !important;
+        animation: none !important;
+      }
+
+      .callout,
+      .slide.active .callout {
+        animation: none !important;
+        background-image: linear-gradient(135deg, var(--camel), var(--camel-deep)) !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="progress-track" id="progressTrack">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="deck" id="deck">
+
+    <!-- 1. COVER -->
+    <section class="slide camel cover" data-chapter="opening" data-label="開場">
+      <div class="flourish">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <path d="M -50 420 Q 400 350 900 480 T 1700 420" />
+          <path d="M 900 300 L 1050 600 L 1200 300 L 900 300 Z" stroke-width="2.2" />
+          <path d="M 920 580 Q 1050 560 1180 580" stroke-width="2.2" />
+          <path d="M 200 700 Q 700 640 1400 720" stroke-width="1.4" opacity="0.5" />
+        </svg>
+      </div>
+      <div class="kicker reveal reveal-1">CO // A PLAY · 駐園計畫提案</div>
+      <h1 class="reveal reveal-2">把個人<br>變成可規模化的事業</h1>
+      <div class="subtitle reveal reveal-3">一個為個人工作者與斜槓設計的<br>商業結構 × 自動化陪跑社群實驗</div>
+      <div class="signature reveal reveal-4">
+        <span class="dot"></span>
+        <span>提案人 Arth</span>
+        <span class="dot"></span>
+        <span>2026.04</span>
+      </div>
+      <div class="brand-mark reveal reveal-5">Co//aPlay</div>
+    </section>
+
+    <!-- 2. HOOK QUOTE -->
+    <section class="slide camel quote" data-label="核心主張">
+      <div class="flourish">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <path d="M -50 200 Q 600 120 1700 280" stroke-width="1.5" opacity="0.5" />
+          <path d="M -50 750 Q 800 700 1700 820" stroke-width="1.5" opacity="0.5" />
+        </svg>
+      </div>
+      <div class="mark reveal reveal-1">"</div>
+      <blockquote class="reveal reveal-2">陪伴你從釐清自身優勢，<br>並找到市場溢價機會點<br>並建立起個人的商業模式。</blockquote>
+      <div class="cite reveal reveal-3">— 駐園計畫核心主張</div>
+    </section>
+
+    <!-- 3. SECTION 01 -->
+    <section class="slide camel divider" data-chapter="who" data-label="WHO & WHY">
+      <div class="flourish">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <path d="M 1000 100 Q 1400 300 1700 200" stroke-width="1.8" />
+          <path d="M -50 700 Q 300 650 700 720" stroke-width="1.5" opacity="0.5" />
+        </svg>
+      </div>
+      <div class="num">01</div>
+      <div class="label reveal reveal-1">WHO &amp; WHY</div>
+      <h2 class="reveal reveal-2">我是誰，<br>為什麼是 CollaPlay</h2>
+      <div class="hint reveal reveal-3">商業教育背景 × 營運 / 行銷 / 產品三支柱深耕 × 能寫系統的工程能力。</div>
+    </section>
+
+    <!-- 4. SELF INTRO -->
+    <section class="slide cream content" data-label="自我介紹">
+      <div class="eyebrow reveal reveal-1">SELF · INTRO</div>
+      <h2 class="reveal reveal-2">商業基底 × 跨域能力的組合</h2>
+      <div class="cards-3">
+        <div class="card reveal reveal-3">
+          <div class="card-num">01</div>
+          <h4>商業思維 × 系統化判斷</h4>
+          <p>6 年橫跨 B2C 高單價訂閱、B2B 企業內訓與顧問服務產業。<strong>商業思維學院 PM 實戰 × 專案管理雙金色證書 + MVP 榮譽</strong>、<strong>和泰 MaaS 黑客松 223
+              隊中前 20 強</strong>。能以結構化框架拆解商業問題。</p>
+        </div>
+        <div class="card reveal reveal-4">
+          <div class="card-num">02</div>
+          <h4>行銷 × 營運 × 產品 實戰成果</h4>
+          <p>職游主力漏斗轉換率 <strong>10–15%</strong> 提升；商業思維學院 3 個月內 <strong>60%</strong> 平台用戶移轉、單場說明會 <strong>1,200</strong>
+            人報名；百瀚官網 <strong>60×</strong> SEO 流量成長、<strong>27 間</strong>全台門市 OMO 整合追蹤。</p>
+        </div>
+        <div class="card reveal reveal-5">
+          <div class="card-num">03</div>
+          <h4>AI × 自動化工作流</h4>
+          <p>以 <strong>n8n × Apps Script × LLM</strong> 建置端到端自動化，在職游取代每日 <strong>2–3 小時</strong>人工 ops（報表 / CRM 同步 /
+            跨平台追蹤）。把商業流程直接寫成可執行工具。</p>
+        </div>
+      </div>
+      <div class="callout reveal reveal-6">協助把你當一間最小的企業，從結構、定位、產品、到自動化一層層蓋。</div>
+    </section>
+
+    <!-- 4.5. TRACK RECORD & TEACHING -->
+    <section class="slide cream-soft content" data-label="實績與教學">
+      <div class="eyebrow reveal reveal-1">TRACK · RECORD · × · TEACHING</div>
+      <h2 class="reveal reveal-2">具體做過什麼 × 把經驗帶給誰</h2>
+      <div class="cols-2">
+        <div class="col-block reveal reveal-3">
+          <h3>近 4 年實戰成果</h3>
+          <ul>
+            <li><strong>【 產品 】10–15%</strong>｜職游主力培訓班轉換率提升（入口型產品設計）</li>
+            <li><strong>【 營運 】60%</strong>｜商業思維學院平台用戶移轉達成率（3 個月內）</li>
+            <li><strong>【 營運 】60% / 90%</strong>｜商業思維學院學習營完課率 / 滿意度（主理）</li>
+            <li><strong>【 行銷 】60×</strong>｜百瀚官網 SEO 流量成長（100 → 6,000 / 日）</li>
+            <li><strong>【 自動化 】2–3 hr / 日</strong>｜職游 n8n × Apps Script 節省的人工 ops 時間</li>
+            <li><strong>【 自動化 】27 門市</strong>｜百瀚全台線下門市 OMO × Chatbot 整合</li>
+
+          </ul>
+        </div>
+        <div class="col-block reveal reveal-4">
+          <h3>教學 × 講座 × 諮詢</h3>
+          <ul>
+            <li><strong>104 僑生i 就業博覽會 </strong>｜職涯探索工作坊</li>
+            <li><strong>新北市青年局</strong>｜專案管理系列講座（觀念/簡報提案/工具應用）</li>
+            <li><strong>商業思維學院</strong>｜專案管理實戰營教學</li>
+            <li><strong>國立臺中科技大學</strong>｜職涯講座「從校園到職場」</li>
+            <li><strong>國立成功大學管顧社</strong>｜職涯探索工作坊</li>
+            <li><strong>私立輔仁大學</strong>｜服務設計講座（問卷設計/問卷分析）</li>
+            <li><strong>1:1 深度職涯諮詢</strong>｜累積時數超過 60 小時，擅長工作卡關解析及利害關係人管理</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout reveal reveal-5">不只是「做過」，是能把做的方法整理成框架、讓你也做得到。</div>
+    </section>
+
+    <!-- 5. WHY COLLAPLAY -->
+    <section class="slide cream-soft content" data-label="為何是 CollaPlay">
+      <div class="eyebrow reveal reveal-1">WHY · COLLAPLAY</div>
+      <h2 class="reveal reveal-2">為什麼是 CollaPlay，而不是其他空間</h2>
+      <div class="stack">
+        <div class="stack-item reveal reveal-3">
+          <div class="idx">✦</div>
+          <div class="body">
+            <h4>Collaboration × Play 打中我的核心信念</h4>
+            <p>最好的商業合作、發展，往往是在輕鬆場域及交流對話中發生的，而不是在 KPI 會議裡壓出來的，這裡的氛圍適合做「實驗」，而實驗正是個人工作者最需要的。</p>
+          </div>
+        </div>
+        <div class="stack-item reveal reveal-4">
+          <div class="idx">✦</div>
+          <div class="body">
+            <h4>一般共享空間只解決「地點」</h4>
+            <p>CollaPlay 解決的是<strong>同儕 × 實驗 × 流量</strong>這三件個人工作者最缺的事。</p>
+          </div>
+        </div>
+        <div class="stack-item reveal reveal-5">
+          <div class="idx">✦</div>
+          <div class="body">
+            <h4>我自己就是 living case</h4>
+            <p>個人工作者＋斜槓身份，能同時戴上講師、被服務者、社群同儕三頂帽子。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. WHAT I BRING -->
+    <section class="slide cream content" data-label="帶進社群的三件事">
+      <div class="eyebrow reveal reveal-1">WHAT · I · BRING</div>
+      <h2 class="reveal reveal-2">我帶進社群的三件事</h2>
+      <div class="cards-3">
+        <div class="card reveal reveal-3">
+          <div class="card-num">Ⅰ</div>
+          <h4>商業結構化思維</h4>
+          <p>來自商業教育 × 三支柱訓練。幫同儕把零散靈感變成可規模化的服務。</p>
+        </div>
+        <div class="card reveal reveal-4">
+          <div class="card-num">Ⅱ</div>
+          <h4>自動化工具鏈</h4>
+          <p>以自動化工具、AI 協助把行政雜事從「時間黑洞」壓縮成「十分鐘的事」。</p>
+        </div>
+        <div class="card reveal reveal-5">
+          <div class="card-num">Ⅲ</div>
+          <h4>教育者的陪伴節奏</h4>
+          <p>來自教學經驗。不做一次性爆炸，做從 A 到 B 的漸進旅程。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SECTION 02 -->
+    <section class="slide camel divider" data-chapter="insight" data-label="命題洞察">
+      <div class="flourish">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <path d="M -50 450 Q 600 380 1700 520" stroke-width="1.8" />
+          <path d="M 1100 200 L 1250 500 L 1400 200 L 1100 200 Z" stroke-width="2" opacity="0.7" />
+        </svg>
+      </div>
+      <div class="num">02</div>
+      <div class="label reveal reveal-1">THE · INSIGHT</div>
+      <h2 class="reveal reveal-2">命題洞察<br>為什麼這群人現在特別需要</h2>
+
+    </section>
+
+    <!-- 8. WHO I SERVE -->
+    <section class="slide cream content" data-label="服務對象">
+      <div class="eyebrow reveal reveal-1">TARGET · AUDIENCE</div>
+      <h2 class="reveal reveal-2">我想服務的對象</h2>
+      <div class="cols-2">
+        <div class="col-block reveal reveal-3">
+          <h3>「初期發光」的個人工作者</h3>
+          <p style="margin-bottom:2cqh;">CollaPlay 社群中<strong>有許多想法、跨域學習，但還沒發展出穩定商業結構</strong>的一群人：</p>
+          <ul>
+            <li>顧問、講師、教練、設計師、創作者</li>
+            <li>已經離職獨立 1–3 年，或認真斜槓中</li>
+            <li>28–38 歲，曾在組織歷練、理解商業邏輯</li>
+            <li>願意為結構化學習付費、不只想聽免費資訊</li>
+          </ul>
+        </div>
+        <div class="col-block reveal reveal-4">
+          <h3>他們現在的狀態</h3>
+          <ul>
+            <li>月收 NT$30–80k 波動</li>
+            <li>案子接得到，但接得辛苦</li>
+            <li>知道再這樣下去會撞牆，但不知從哪拆</li>
+            <li>已經有「我其實是一間公司」的自覺</li>
+            <li>需要的是有人陪跑，不是另一堂課</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. THREE PAINS -->
+    <section class="slide cream-soft content" data-label="三層痛點">
+      <div class="eyebrow reveal reveal-1">THREE · LAYERS · OF · PAIN</div>
+      <h2 class="reveal reveal-2">從商業教育視角看，<br>個人工作者的三層結構性痛</h2>
+      <div class="cards-3">
+        <div class="card pill-brick reveal reveal-3">
+          <div class="card-num">01</div>
+          <h4>產品層｜迷航</h4>
+          <p>不知道可以做什麼，說不清楚賣給誰、為什麼非我不可。服</p>
+        </div>
+        <div class="card pill-deep reveal reveal-4">
+          <div class="card-num">02</div>
+          <h4>營運層｜被吞噬</h4>
+          <p>8 成時間花在行政、回訊息、排行程、做素材，真正產出核心價值的時間不到 2 成。</p>
+        </div>
+        <div class="card pill-sage reveal reveal-5">
+          <div class="card-num">03</div>
+          <h4>行銷層｜黑洞</h4>
+          <p>發文沒策略、發了沒流量、沒流量就放棄，看不懂數據、建不出內容資產，無法把「被看見」轉換成「被信任」。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. WHY NOW -->
+    <section class="slide camel quote" data-label="為什麼現在">
+      <div class="flourish">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <path d="M -50 150 Q 800 100 1700 250" stroke-width="1.5" opacity="0.5" />
+          <path d="M -50 780 Q 800 720 1700 850" stroke-width="1.5" opacity="0.5" />
+        </svg>
+      </div>
+      <div class="mark reveal reveal-1">"</div>
+      <blockquote class="reveal reveal-2">AI 把個人能力邊界放大了十倍，<br>但沒有商業結構的個人，<br>會被這波放得<em>更無方向</em>。</blockquote>
+      <div class="cite reveal reveal-3">— 為什麼這個命題現在特別重要</div>
+    </section>
+
+    <!-- 11. FOUR STAGE JOURNEY -->
+    <section class="slide cream content" data-label="四段旅程">
+      <div class="eyebrow reveal reveal-1">FOUR · STAGE · JOURNEY</div>
+      <h2 class="reveal reveal-2">我的切角：一條可陪跑的旅程</h2>
+      <p class="reveal reveal-3" style="margin-bottom:3cqh;">
+        不是四場單點課，是從「<strong>有想法的個人</strong>」到「<strong>有系統的個人事業</strong>」的一條路徑。</p>
+      <div class="journey">
+        <div class="journey-step reveal reveal-4">
+          <div class="j-num">01</div>
+          <h4>釐清現況</h4>
+          <p>定位診斷、能量盤點、價值主張成型。</p>
+          <div class="j-arrow">→</div>
+        </div>
+        <div class="journey-step reveal reveal-5">
+          <div class="j-num">02</div>
+          <h4>找到機會點</h4>
+          <p>市場缺口、可規模化服務包、定價錨點。</p>
+          <div class="j-arrow">→</div>
+        </div>
+        <div class="journey-step reveal reveal-6">
+          <div class="j-num">03</div>
+          <h4>對應個人行銷</h4>
+          <p>敘事骨幹、內容資產、觸及漏斗。</p>
+          <div class="j-arrow">→</div>
+        </div>
+        <div class="journey-step final reveal reveal-7">
+          <div class="j-num">04</div>
+          <h4>自動化學習</h4>
+          <p>工具鏈、SOP、AI 輔助的個人營運系統。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. SECTION 03 -->
+    <section class="slide camel divider" data-chapter="program" data-label="活動規劃">
+      <div class="flourish">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <path d="M -50 350 Q 700 280 1700 400" stroke-width="1.8" />
+          <path d="M 200 250 L 350 550 L 500 250 L 200 250 Z" stroke-width="2" opacity="0.7" />
+        </svg>
+      </div>
+      <div class="num">03</div>
+      <div class="label reveal reveal-1">THE · PROGRAM</div>
+      <h2 class="reveal reveal-2">半年活動規劃<br>3 正式 + 3 輕社群</h2>
+      <div class="hint reveal reveal-3">正式活動 = 漏斗獲客 + 收入引擎｜輕社群 = 留存發酵 + 黏著強化。四段旅程串連兩者，形成一條漸進陪跑體系。</div>
+    </section>
+
+    <!-- 13. FORMAL EVENTS -->
+    <section class="slide cream content" data-label="正式活動">
+      <div class="eyebrow reveal reveal-1">FORMAL · EVENTS</div>
+      <h2 class="reveal reveal-2">三場正式活動</h2>
+      <div class="stack">
+        <div class="stack-item reveal reveal-3">
+          <div class="idx">01</div>
+          <div class="body">
+            <h4>《個人服務化定位工作坊》</h4>
+            <p>對應旅程：<strong>釐清現況 + 找機會點</strong>。可獲得：一張個人定位畫布 + 三個可測試的服務包雛形。</p>
+          </div>
+        </div>
+        <div class="stack-item reveal reveal-4">
+          <div class="idx">02</div>
+          <div class="body">
+            <h4>《個人行銷敘事實戰坊》</h4>
+            <p>對應旅程：<strong>對應個人行銷</strong>。可獲得：個人敘事骨幹 + 三篇內容原型 + 漏斗節點圖。</p>
+          </div>
+        </div>
+        <div class="stack-item reveal reveal-5">
+          <div class="idx">03</div>
+          <div class="body">
+            <h4>《個人自動化營運實戰工作坊》</h4>
+            <p>對應旅程：<strong>自動化學習</strong>。現場帶筆電、導入至少一套自動化流程（AI 回覆 / 自動排程 / CRM）。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. LIGHT EVENTS -->
+    <section class="slide cream-soft content" data-label="輕社群活動">
+      <div class="eyebrow reveal reveal-1">LIGHT · COMMUNITY</div>
+      <h2 class="reveal reveal-2">三場輕社群活動</h2>
+      <div class="cards-3">
+        <div class="card reveal reveal-3">
+          <div class="card-num">A</div>
+          <h4>個人工作者夜談會</h4>
+          <p style="margin-bottom:1cqh;">職涯路途上的情緒調整，了解認識目前自己的狀況，及對應的排解方式。</p>
+        </div>
+        <div class="card reveal reveal-4">
+          <div class="card-num">B</div>
+          <h4>自動化 Open Lab 共作夜</h4>
+          <p style="margin-bottom:1cqh;">帶筆電來，一起解自己的自動化小問題。</p>
+        </div>
+        <div class="card reveal reveal-5">
+          <div class="card-num">C</div>
+          <h4>個人事業成果盤點</h4>
+          <p style="margin-bottom:1cqh;">邀請曾參與學員，一同分享目前的發展現況。</p>
+        </div>
+      </div>
+    </section>
+
+
+
+
+    <!-- 16. SECTION 04 -->
+    <section class="slide camel divider" data-chapter="collab" data-label="社群共創">
+      <div class="flourish">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <path d="M -50 550 Q 600 480 1700 600" stroke-width="1.8" />
+          <path d="M 800 120 L 950 420 L 1100 120 L 800 120 Z" stroke-width="2" opacity="0.7" />
+        </svg>
+      </div>
+      <div class="num">04</div>
+      <div class="label reveal reveal-1">COLLABORATION</div>
+      <h2 class="reveal reveal-2">彼此交流<br>共創更高價值</h2>
+    </section>
+
+    <!-- 17. FOR PEERS -->
+    <section class="slide cream content" data-label="對夥伴貢獻">
+      <div class="eyebrow reveal reveal-1">FOR · PEER · RESIDENTS</div>
+      <h2 class="reveal reveal-2">對其他進駐夥伴，我能提供什麼</h2>
+      <div class="cards-3">
+        <div class="card reveal reveal-3">
+          <div class="card-num">Ⅰ</div>
+          <h4>個人診斷小時</h4>
+          <p>每月固定 2–3 個免費 30 分鐘名額給同駐園夥伴，幫看定位、找自動化機會。</p>
+        </div>
+        <div class="card reveal reveal-4">
+          <div class="card-num">Ⅱ</div>
+          <h4>跨界合作提案</h4>
+          <p>與身心靈講師合辦「狀態 × 營運」雙場；與創作型講師做「個人品牌素材資產化」；與教練合作「教練事業自動化」深度營。</p>
+        </div>
+        <div class="card reveal reveal-5">
+          <div class="card-num">Ⅲ</div>
+          <h4>資源共享</h4>
+          <p>我用過的自動化模板、行銷素材框架、商業模型圖，整理成「駐園夥伴專屬資源庫」，免費提供使用。</p>
+        </div>
+      </div>
+    </section>
+
+
+
+
+
+
+
+
+
+
+    <!-- 29. CLOSING QUOTE -->
+    <section class="slide camel quote" data-label="結語">
+      <div class="flourish">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <path d="M -50 180 Q 700 120 1700 230" stroke-width="1.5" opacity="0.5" />
+          <path d="M 700 350 L 850 650 L 1000 350 L 700 350 Z" stroke-width="2" opacity="0.6" />
+          <path d="M 720 620 Q 850 600 980 620" stroke-width="2" opacity="0.7" />
+          <path d="M -50 780 Q 800 720 1700 820" stroke-width="1.5" opacity="0.5" />
+        </svg>
+      </div>
+      <div class="mark reveal reveal-1">"</div>
+      <blockquote class="reveal reveal-2" style="font-size:3.8cqh;">期望能吸引，<br>未來會跟 CollaPlay<br>一起長出來的人。
+      </blockquote>
+    </section>
+
+    <!-- 30. THANK YOU -->
+    <section class="slide camel cover" style="align-items:center; justify-content:center; text-align:center;"
+      data-label="Thank you">
+      <div class="flourish">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <path d="M -50 350 Q 400 280 900 400 T 1700 350" />
+          <path d="M 720 380 L 850 650 L 980 380 L 720 380 Z" stroke-width="2.2" />
+          <path d="M 740 620 Q 850 600 960 620" stroke-width="2.2" />
+          <path d="M -50 500 Q 600 450 1700 550" stroke-width="1.5" opacity="0.5" />
+        </svg>
+      </div>
+      <div style="text-align:center;">
+        <div class="kicker reveal reveal-1" style="margin-bottom:5cqh;">期待與 CollaPlay 一起往前走</div>
+        <h1 class="reveal reveal-2" style="font-size:10cqh; text-align:center; letter-spacing:0.1em;">謝 謝</h1>
+        <div class="reveal reveal-3" style="margin-top:6cqh; font-size:1.9cqh; letter-spacing:0.3em; opacity:0.9;">ARTH
+          · bo.heng.lai@gmail.com</div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- NAV -->
+  <div class="nav">
+    <button id="prev" aria-label="Previous" title="Prev (←)">‹</button>
+    <span class="counter" id="counter">01 / 30</span>
+    <button id="next" aria-label="Next" title="Next (→)">›</button>
+    <button id="tocBtn" aria-label="Table of contents" title="Contents (T)"
+      style="margin-left:0.5vw; font-size:0.9rem;">⋮</button>
+  </div>
+
+  <!-- HINT BAR -->
+  <div class="hint-bar" id="hintBar">
+    <kbd>←</kbd> <kbd>→</kbd> 切換　<kbd>T</kbd> 目錄　<kbd>?</kbd> 協助　<kbd>F</kbd> 全螢幕
+  </div>
+
+  <!-- TOC OVERLAY -->
+  <div class="toc" id="toc">
+    <div class="toc-content">
+      <h3>目 錄 · TABLE OF CONTENTS</h3>
+      <ol id="tocList"></ol>
+      <div class="toc-hint">點擊任一項目跳頁　·　按 ESC 或 T 關閉</div>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    const progressFill = document.getElementById('progressFill');
+    const progressTrack = document.getElementById('progressTrack');
+    const hintBar = document.getElementById('hintBar');
+    const toc = document.getElementById('toc');
+    const tocList = document.getElementById('tocList');
+    let current = 0;
+    let countersRun = new Set();
+
+    // Inject slide-footer into content slides; assign ghost section numbers
+    const chapterMap = {
+      'who': '01', 'insight': '02', 'program': '03',
+      'collab': '04', 'ta': '05', 'value': '06', 'commit': '07'
+    };
+    let activeChapter = '';
+    slides.forEach((slide, i) => {
+      if (slide.dataset.chapter) activeChapter = slide.dataset.chapter;
+      if (slide.classList.contains('content')) {
+        if (chapterMap[activeChapter] && !slide.hasAttribute('data-ghost')) {
+          slide.setAttribute('data-ghost', chapterMap[activeChapter]);
+        }
+        const footer = document.createElement('div');
+        footer.className = 'slide-footer';
+        footer.innerHTML = `<span class="footer-mark">CO // A PLAY · RESIDENCY PROPOSAL</span><span class="footer-num">${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}</span>`;
+        slide.appendChild(footer);
+      }
+    });
+
+    // Build chapter markers on progress track
+    const chapterMarkers = [];
+    slides.forEach((slide, i) => {
+      if (slide.dataset.chapter) {
+        const marker = document.createElement('div');
+        marker.className = 'chapter-marker';
+        marker.style.left = ((i + 0.5) / slides.length * 100) + '%';
+        marker.dataset.label = slide.dataset.label || '';
+        marker.dataset.startIndex = i;
+        marker.addEventListener('click', (e) => { e.stopPropagation(); show(i); });
+        progressTrack.appendChild(marker);
+        chapterMarkers.push({ marker, startIndex: i });
+      }
+    });
+
+    // Build TOC
+    slides.forEach((slide, i) => {
+      const li = document.createElement('li');
+      const isSection = !!slide.dataset.chapter;
+      if (isSection) li.classList.add('is-section');
+      li.innerHTML = `<span class="toc-num">${String(i + 1).padStart(2, '0')}</span><span class="toc-title">${slide.dataset.label || '—'}</span>`;
+      li.addEventListener('click', () => { show(i); closeToc(); });
+      tocList.appendChild(li);
+    });
+
+    function show(i) {
+      current = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === current));
+      counter.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+      progressFill.style.width = ((current + 1) / slides.length * 100) + '%';
+      maybeAnimateCounters(slides[current]);
+      // Highlight active chapter marker
+      let activeIdx = -1;
+      chapterMarkers.forEach((cm, idx) => {
+        if (cm.startIndex <= current) activeIdx = idx;
+      });
+      chapterMarkers.forEach((cm, idx) => {
+        cm.marker.classList.toggle('is-active', idx === activeIdx);
+      });
+    }
+
+    function maybeAnimateCounters(slide) {
+      const nums = slide.querySelectorAll('[data-count]');
+      nums.forEach(el => {
+        const key = slide + ':' + el.dataset.count;
+        if (countersRun.has(key)) return;
+        countersRun.add(key);
+        const target = parseInt(el.dataset.count, 10);
+        const suffix = el.dataset.suffix || '';
+        const duration = 1400;
+        const start = performance.now();
+        function step(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = Math.round(target * eased) + suffix;
+          if (t < 1) requestAnimationFrame(step);
+        }
+        setTimeout(() => requestAnimationFrame(step), 400);
+      });
+    }
+
+    document.getElementById('prev').addEventListener('click', (e) => { e.stopPropagation(); show(current - 1); });
+    document.getElementById('next').addEventListener('click', (e) => { e.stopPropagation(); show(current + 1); });
+    document.getElementById('tocBtn').addEventListener('click', (e) => { e.stopPropagation(); openToc(); });
+
+    function openToc() { toc.classList.add('open'); }
+    function closeToc() { toc.classList.remove('open'); }
+    toc.addEventListener('click', (e) => { if (e.target === toc) closeToc(); });
+
+    progressTrack.addEventListener('click', (e) => {
+      if (e.target.classList.contains('chapter-marker')) return;
+      const rect = progressTrack.getBoundingClientRect();
+      const pct = (e.clientX - rect.left) / rect.width;
+      const idx = Math.floor(pct * slides.length);
+      show(idx);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (toc.classList.contains('open')) {
+        if (e.key === 'Escape' || e.key === 't' || e.key === 'T') { closeToc(); e.preventDefault(); }
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(current + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(current - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); show(0); }
+      else if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
+      else if (e.key === 't' || e.key === 'T') { e.preventDefault(); openToc(); }
+      else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      }
+      else if (e.key === '?') { e.preventDefault(); openToc(); }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.nav') || e.target.closest('.toc') || e.target.closest('.progress-track') || e.target.closest('button')) return;
+      const x = e.clientX / window.innerWidth;
+      if (x > 0.7) show(current + 1);
+      else if (x < 0.3) show(current - 1);
+    });
+
+    setTimeout(() => hintBar.classList.add('faded'), 100);
+
+    show(0);
+  </script>
+
+</body>
+
+</html>
